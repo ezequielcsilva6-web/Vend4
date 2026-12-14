@@ -1,0 +1,12 @@
+# Pastas de build e compilação
+target/
+build/
+out/
+
+# Arquivos internos do IntelliJ
+.idea/
+*.iml
+
+# Logs e dependências locais
+*.log
+node_modules/
