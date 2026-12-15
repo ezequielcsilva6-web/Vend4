@@ -39,6 +39,16 @@ testem.log
 /typings
 __screenshots__/
 
+# Java, Maven and local environment
+/target
+/build
+/out
+*.iml
+*.log
+projetinho/.env
+**/.env
+**/.env.*
+
 # System files
 .DS_Store
 Thumbs.db

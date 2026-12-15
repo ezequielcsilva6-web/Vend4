@@ -1,0 +1,5 @@
+CREATE DATABASE IF NOT EXISTS vendas;
+
+USE vendas;
+
+SHOW TABLES;
