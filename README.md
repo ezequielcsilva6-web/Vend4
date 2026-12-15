@@ -1,6 +1,6 @@
 Abra dois terminais na raiz do Finshop. Em um, inicie a API:
 projetinho= spring boot
-mysqul=banco de dados
+MySql Api.sql=banco de dados
 tem que baixar esses primeiros, mudar de local e logo apos iniciar o front ent, na hora do commit desorganizou
 
 
