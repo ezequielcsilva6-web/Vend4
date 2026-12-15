@@ -1,0 +1,63 @@
+<app-cabecalho />
+
+<main class="mx-auto min-h-[70vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald-800">Área administrativa</p>
+      <h1 class="text-3xl font-bold tracking-tight text-slate-900">Produtos</h1>
+      <p class="mt-2 text-slate-600">Gerencie o catálogo conectado ao banco de dados.</p>
+    </div>
+    <a routerLink="/produtos/novo" class="inline-flex w-fit items-center rounded-full bg-emerald-900 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+      Cadastrar produto
+    </a>
+  </div>
+
+  @if (erro()) {
+    <div role="alert" class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <span>{{ erro() }}</span>
+      <button (click)="carregarProdutos()" class="font-semibold underline">Tentar novamente</button>
+    </div>
+  }
+
+  <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="w-full min-w-[640px] text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th scope="col" class="px-5 py-4">Produto</th>
+          <th scope="col" class="px-5 py-4">Categoria</th>
+          <th scope="col" class="px-5 py-4">Preço</th>
+          <th scope="col" class="px-5 py-4">Estoque</th>
+          <th scope="col" class="px-5 py-4 text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        @if (carregando()) {
+          <tr><td colspan="5" class="px-5 py-12 text-center text-slate-500">Carregando produtos...</td></tr>
+        } @else if (produtos().length === 0) {
+          <tr>
+            <td colspan="5" class="px-5 py-12 text-center text-slate-500">
+              Nenhum produto cadastrado. Use “Cadastrar produto” para adicionar o primeiro.
+            </td>
+          </tr>
+        } @else {
+          @for (produto of produtos(); track produto.id) {
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-4 font-medium text-slate-900">{{ produto.produto }}</td>
+              <td class="px-5 py-4 text-slate-600">{{ produto.categoria }}</td>
+              <td class="px-5 py-4 text-slate-600">{{ produto.preco | currency:'BRL':'symbol':'1.2-2' }}</td>
+              <td class="px-5 py-4 text-slate-600">{{ produto.quantidade }}</td>
+              <td class="px-5 py-4 text-right">
+                <div class="flex justify-end gap-3">
+                  <a [routerLink]="['/produtos/editar', produto.id]" class="font-semibold text-emerald-800 hover:underline">Editar</a>
+                  <button (click)="excluir(produto)" class="cursor-pointer font-semibold text-red-700 hover:underline">Excluir</button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<app-rodape />

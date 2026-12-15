@@ -1,0 +1,60 @@
+<article class="group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col hover:shadow-xl hover:shadow-slate-200/50 transition duration-300">
+  <!-- Imagem e Badges -->
+  <div class="relative aspect-square bg-slate-100 overflow-hidden cursor-pointer"
+       (click)="cartService.activeProductModal.set(product)">
+    <img [src]="product.image" [alt]="product.name"
+         class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+
+    @if (product.badge) {
+      <span [class]="product.badge === 'Oferta' ? 'bg-amber-500' : product.badge === 'Exclusivo' ? 'bg-[#0F172A]' : 'bg-[#064E3B]'"
+            class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white tracking-wide">
+        {{ product.badge }}
+      </span>
+    }
+
+    <button
+      (click)="$event.stopPropagation(); cartService.toggleFavorite(product.id)"
+      class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-slate-700 hover:scale-110 transition cursor-pointer shadow-sm">
+      <svg class="w-4 h-4" [class.text-red-500]="cartService.favorites().has(product.id)"
+           [attr.fill]="cartService.favorites().has(product.id) ? 'currentColor' : 'none'"
+           stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Informações -->
+  <div class="p-5 flex-1 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+        <span>{{ product.brand }}</span>
+        <span class="flex items-center gap-1 text-amber-500 font-medium">
+          ★ {{ product.rating }} <span class="text-slate-400">({{ product.reviewsCount }})</span>
+        </span>
+      </div>
+      <h3 (click)="cartService.activeProductModal.set(product)"
+          class="font-semibold text-[#0F172A] group-hover:text-[#064E3B] transition cursor-pointer line-clamp-1 mb-3">
+        {{ product.name }}
+      </h3>
+    </div>
+
+    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+      <div>
+        @if (product.originalPrice) {
+          <span class="text-xs text-slate-400 line-through block">
+            {{ product.originalPrice | currency:'BRL':'symbol':'1.2-2' }}
+          </span>
+        }
+        <span class="font-bold text-lg text-[#0F172A]">
+          {{ product.price | currency:'BRL':'symbol':'1.2-2' }}
+        </span>
+      </div>
+
+      <button
+        (click)="cartService.addToCart(product)"
+        class="px-4 py-2 rounded-xl bg-[#064E3B] hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
+        + Adicionar
+      </button>
+    </div>
+  </div>
+</article>

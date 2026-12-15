@@ -1,0 +1,66 @@
+<app-header />
+
+<main class="mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 lg:px-8">
+  @if (erroCatalogo()) {
+    <div role="alert" class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <span>{{ erroCatalogo() }}</span>
+      <button (click)="carregarProdutos()" class="font-semibold underline">Tentar novamente</button>
+    </div>
+  }
+
+  @if (carregandoCatalogo()) {
+    <div class="mb-8 rounded-2xl border border-slate-200 bg-white py-12 text-center text-sm text-slate-500">
+      Carregando catálogo...
+    </div>
+  }
+
+  <section class="relative mb-14 overflow-hidden rounded-3xl bg-[#0F172A] p-8 text-white md:p-14">
+    <span class="mb-3 inline-block text-xs font-semibold uppercase tracking-widest text-amber-400">
+      Coleção Essencial 2026
+    </span>
+    <h1 class="mb-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight md:text-5xl">
+      Design atemporal para elevar a sua rotina.
+    </h1>
+    <p class="mb-8 max-w-xl text-base text-slate-300 md:text-lg">
+      Curadoria exclusiva de objetos, tecnologia e acessórios com acabamento superior.
+    </p>
+    <a href="#vitrine" class="inline-flex items-center rounded-full bg-[#064E3B] px-6 py-3.5 font-medium text-white transition hover:bg-emerald-800">
+      Explorar Curadoria
+    </a>
+  </section>
+
+  <section id="vitrine" class="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap gap-2">
+      @for (cat of categories(); track cat) {
+        <button
+          (click)="cartService.selectedCategory.set(cat)"
+          [class]="cartService.selectedCategory() === cat
+            ? 'bg-[#0F172A] text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'"
+          class="cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition">
+          {{ cat }}
+        </button>
+      }
+    </div>
+    <span class="text-sm text-slate-500">{{ cartService.filteredProducts().length }} produtos encontrados</span>
+  </section>
+
+  <section class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    @for (product of cartService.filteredProducts(); track product.id) {
+      <app-product-card [product]="product" />
+    } @empty {
+      <div class="col-span-full rounded-2xl border border-slate-200 bg-white py-16 text-center">
+        <p class="mb-3 text-slate-500">Nenhum produto encontrado para essa busca.</p>
+        <button
+          (click)="cartService.searchQuery.set(''); cartService.selectedCategory.set('Todos')"
+          class="cursor-pointer text-sm font-semibold text-[#064E3B] underline">
+          Limpar filtros
+        </button>
+      </div>
+    }
+  </section>
+</main>
+
+<app-rodape />
+<app-product-modal />
+<app-cart-drawer />

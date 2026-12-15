@@ -1,0 +1,64 @@
+@if (cartService.activeProductModal(); as product) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+       (click)="cartService.activeProductModal.set(null)">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2"
+         (click)="$event.stopPropagation()">
+      <!-- Imagem -->
+      <div class="bg-slate-100 aspect-square md:aspect-auto">
+        <img [src]="product.image" [alt]="product.name" class="w-full h-full object-cover" />
+      </div>
+
+      <!-- Detalhes -->
+      <div class="p-6 md:p-8 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#064E3B]">{{ product.brand }}</span>
+            <button (click)="cartService.activeProductModal.set(null)"
+                    class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">✕</button>
+          </div>
+
+          <h2 class="text-2xl font-bold text-[#0F172A] mb-2">{{ product.name }}</h2>
+          <p class="text-sm text-slate-600 leading-relaxed mb-6">{{ product.description }}</p>
+
+          <!-- Escolha de Variante -->
+          <div class="mb-6">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Acabamento / Variante
+            </label>
+            <div class="flex flex-wrap gap-2">
+              @for (variant of product.variants; track variant) {
+                <button
+                  (click)="selectedVariant.set(variant)"
+                  [class]="selectedVariant() === variant
+                    ? 'border-[#064E3B] bg-emerald-50 text-[#064E3B] font-semibold'
+                    : 'border-slate-200 text-slate-600 hover:border-slate-300'"
+                  class="px-3 py-1.5 rounded-lg border text-xs transition cursor-pointer">
+                  {{ variant }}
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100">
+          <div class="flex items-baseline gap-2 mb-4">
+            <span class="text-2xl font-bold text-[#0F172A]">
+              {{ product.price | currency:'BRL':'symbol':'1.2-2' }}
+            </span>
+            @if (product.originalPrice) {
+              <span class="text-sm text-slate-400 line-through">
+                {{ product.originalPrice | currency:'BRL':'symbol':'1.2-2' }}
+              </span>
+            }
+          </div>
+
+          <button
+            (click)="addAndClose()"
+            class="w-full py-3.5 rounded-xl bg-[#0F172A] hover:bg-[#064E3B] text-white font-semibold text-sm transition cursor-pointer">
+            Adicionar à Sacola
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

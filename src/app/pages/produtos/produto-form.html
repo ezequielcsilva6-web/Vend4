@@ -1,0 +1,110 @@
+<app-cabecalho />
+
+<main class="mx-auto min-h-[70vh] max-w-3xl px-4 py-10 sm:px-6">
+  <a routerLink="/produtos" class="text-sm font-semibold text-emerald-800 hover:underline">← Voltar para produtos</a>
+  <div class="mb-8 mt-5">
+    <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-emerald-800">Área administrativa</p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+      {{ produtoId() === null ? 'Cadastrar produto' : 'Editar produto' }}
+    </h1>
+    <p class="mt-2 text-slate-600">Os dados serão enviados ao catálogo da API.</p>
+  </div>
+
+  @if (erro()) {
+    <div role="alert" class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ erro() }}</div>
+  }
+  @if (carregandoProduto()) {
+    <p class="rounded-xl border border-slate-200 bg-white p-6 text-slate-600">Carregando produto...</p>
+  } @else if (formularioDisponivel()) {
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div>
+      <label for="produto" class="mb-2 block text-sm font-semibold text-slate-700">Nome do produto</label>
+      <input id="produto" type="text" formControlName="produto" maxlength="100" required
+        class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-800" />
+      @if (form.controls.produto.touched && form.controls.produto.errors) {
+        <p class="mt-1 text-sm text-red-700">Informe um nome com pelo menos 2 caracteres.</p>
+      }
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="preco" class="mb-2 block text-sm font-semibold text-slate-700">Preço (R$)</label>
+        <input id="preco" type="number" formControlName="preco" min="0" step="0.01" required
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-800" />
+        @if (form.controls.preco.touched && form.controls.preco.invalid) {
+          <p class="mt-1 text-sm text-red-700">Informe um preço igual ou maior que zero.</p>
+        }
+      </div>
+      <div>
+        <label for="quantidade" class="mb-2 block text-sm font-semibold text-slate-700">Quantidade em estoque</label>
+        <input id="quantidade" type="number" formControlName="quantidade" min="1" step="1" required
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-emerald-800" />
+        @if (form.controls.quantidade.touched && form.controls.quantidade.invalid) {
+          <p class="mt-1 text-sm text-red-700">Informe pelo menos 1 unidade.</p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <label for="categoria" class="mb-2 block text-sm font-semibold text-slate-700">Categoria</label>
+      @if (carregandoCategorias()) {
+        <p class="text-sm text-slate-500">Carregando categorias...</p>
+      } @else {
+        <select id="categoria" formControlName="categoriaId" required
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-emerald-800">
+          <option [ngValue]="0" disabled>Selecione uma categoria</option>
+          @for (categoria of categorias(); track categoria.id) {
+            <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+          }
+        </select>
+        @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
+          <p class="mt-1 text-sm text-red-700">Selecione ou crie uma categoria.</p>
+        }
+      }
+    </div>
+
+    <section class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+      <h2 class="font-semibold text-slate-900">Criar categoria</h2>
+      <p class="mt-1 text-sm text-slate-600">Se ainda não houver uma categoria adequada, crie uma aqui.</p>
+      @if (erroCategoria()) {
+        <p role="alert" class="mt-3 text-sm text-red-700">{{ erroCategoria() }}</p>
+      }
+      @if (sucessoCategoria()) {
+        <p role="status" class="mt-3 text-sm text-emerald-800">{{ sucessoCategoria() }}</p>
+      }
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="categoria-nome" class="mb-1 block text-sm font-medium text-slate-700">Nome</label>
+          <input id="categoria-nome" type="text" [formControl]="categoriaForm.controls.nome"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-emerald-800" />
+          @if (categoriaForm.controls.nome.touched && categoriaForm.controls.nome.invalid) {
+            <p class="mt-1 text-sm text-red-700">Informe um nome com pelo menos 2 caracteres.</p>
+          }
+        </div>
+        <div>
+          <label for="categoria-descricao" class="mb-1 block text-sm font-medium text-slate-700">Descrição</label>
+          <input id="categoria-descricao" type="text" [formControl]="categoriaForm.controls.descricao"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-emerald-800" />
+          @if (categoriaForm.controls.descricao.touched && categoriaForm.controls.descricao.invalid) {
+            <p class="mt-1 text-sm text-red-700">Informe uma descrição com pelo menos 3 caracteres.</p>
+          }
+        </div>
+      </div>
+      <button type="button" (click)="criarCategoria()" [disabled]="criandoCategoria()"
+        class="mt-4 rounded-full border border-emerald-800 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 disabled:opacity-60">
+        {{ criandoCategoria() ? 'Criando...' : 'Criar categoria' }}
+      </button>
+    </section>
+
+    <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+      <a routerLink="/produtos" class="rounded-full border border-slate-300 px-5 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</a>
+      <button type="submit" [disabled]="salvando() || carregandoCategorias() || categorias().length === 0"
+        class="rounded-full bg-emerald-900 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">
+        {{ salvando() ? 'Salvando...' : 'Cadastrar produto' }}
+      </button>
+    </div>
+  </form>
+  }
+</main>
+
+<app-rodape />
