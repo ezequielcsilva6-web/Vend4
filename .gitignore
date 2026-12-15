@@ -9,4 +9,4 @@ out/
 
 # Logs e dependências locais
 *.log
-node_modules/
+node_modules/s
